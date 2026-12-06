@@ -1,0 +1,212 @@
+{% extends 'base.html' %}
+
+{% block extra_css %}
+<style>
+    .auth-wrapper {
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        padding: 2.5rem 1rem;
+    }
+
+    .auth-panel {
+        width: 100%;
+        max-width: 620px;
+    }
+
+    .auth-card {
+        background: #fff;
+        border: 1px solid var(--border-color);
+        border-radius: 14px;
+        padding: 2.5rem 2.25rem;
+        box-shadow: 0 4px 24px rgba(0,0,0,0.07);
+    }
+
+    .auth-brand-mark {
+        width: 48px;
+        height: 48px;
+        background: var(--brand-primary);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 1.25rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .auth-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        letter-spacing: -0.3px;
+    }
+
+    .auth-subtitle {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        margin-top: 0.25rem;
+        margin-bottom: 2rem;
+    }
+
+    .section-label {
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--text-muted);
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .section-label::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: var(--border-color);
+    }
+
+    .mechanic-section {
+        display: none;
+        background: #f8fafc;
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        padding: 1.25rem;
+        margin-top: 1rem;
+    }
+
+    .auth-footer {
+        text-align: center;
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--border-color);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-panel">
+        <div class="auth-card">
+            <div class="auth-brand-mark">
+                <i class="bi bi-person-plus-fill"></i>
+            </div>
+
+            <h1 class="auth-title">Create your account</h1>
+            <p class="auth-subtitle">Join MechanicFlow to book services or manage your schedule</p>
+
+            <form method="POST" action="{% url 'register' %}" id="registerForm">
+                {% csrf_token %}
+
+                <!-- Account Info -->
+                <div class="section-label">Account Information</div>
+                <div class="row g-3 mb-3">
+                    <div class="col-sm-6">
+                        <label class="form-label" for="username">Username</label>
+                        <input type="text" id="username" name="username" class="form-control"
+                               placeholder="e.g. johndoe" required>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label" for="email">Email Address</label>
+                        <input type="email" id="email" name="email" class="form-control"
+                               placeholder="john@example.com" required>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label" for="password">Password</label>
+                        <input type="password" id="password" name="password" class="form-control"
+                               placeholder="••••••••" required>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label" for="confirm_password">Confirm Password</label>
+                        <input type="password" id="confirm_password" name="confirm_password" class="form-control"
+                               placeholder="••••••••" required>
+                    </div>
+                </div>
+
+                <!-- Personal Info -->
+                <div class="section-label">Personal Details</div>
+                <div class="row g-3 mb-3">
+                    <div class="col-sm-6">
+                        <label class="form-label" for="phone_number">Phone Number</label>
+                        <input type="text" id="phone_number" name="phone_number" class="form-control"
+                               placeholder="+91 9876543210" required>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label" for="role">Register As</label>
+                        <select id="role" name="role" class="form-select" onchange="toggleMechanicFields()" required>
+                            <option value="customer">Customer</option>
+                            <option value="mechanic">Mechanic</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="address">Address</label>
+                        <textarea id="address" name="address" class="form-control" rows="2"
+                                  placeholder="Enter your full address" required></textarea>
+                    </div>
+                </div>
+
+                <!-- Mechanic-specific Fields -->
+                <div id="mechanic-section" class="mechanic-section">
+                    <div class="section-label" style="margin-bottom: 1rem;">
+                        <i class="bi bi-tools" style="color: var(--brand-primary);"></i>
+                        Mechanic Details
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <label class="form-label" for="specialization">Specialization</label>
+                            <input type="text" id="specialization" name="specialization" class="form-control"
+                                   placeholder="e.g. Engine, Brakes, AC">
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label" for="experience_years">Experience (Years)</label>
+                            <input type="number" id="experience_years" name="experience_years"
+                                   class="form-control" min="0" value="0">
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label" for="working_hours_start">Working Hours Start</label>
+                            <input type="time" id="working_hours_start" name="working_hours_start"
+                                   class="form-control" value="09:00">
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label" for="working_hours_end">Working Hours End</label>
+                            <input type="time" id="working_hours_end" name="working_hours_end"
+                                   class="form-control" value="18:00">
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 mt-4" style="padding: 0.6rem;">
+                    <i class="bi bi-person-check"></i> Create Account
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                Already have an account?
+                <a href="{% url 'login' %}" class="link-primary ms-1">Sign in &rarr;</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function toggleMechanicFields() {
+        const roleSelect = document.getElementById('role');
+        const mechanicSection = document.getElementById('mechanic-section');
+        if (roleSelect.value === 'mechanic') {
+            mechanicSection.style.display = 'block';
+            document.getElementById('specialization').required = true;
+            document.getElementById('experience_years').required = true;
+        } else {
+            mechanicSection.style.display = 'none';
+            document.getElementById('specialization').required = false;
+            document.getElementById('experience_years').required = false;
+        }
+    }
+</script>
+{% endblock %}

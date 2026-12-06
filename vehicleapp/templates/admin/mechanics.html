@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex align-items-start justify-content-between mb-4 flex-wrap gap-3">
+    <div>
+        <h1 class="page-title">Mechanics Directory</h1>
+        <p class="page-subtitle">Manage technician accounts, specializations, and availability</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Mechanic List -->
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-people-fill"></i> Registered Technicians</div>
+            {% if mechanics %}
+            <div style="overflow-x:auto;">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Mechanic</th>
+                            <th>Email</th>
+                            <th>Specialization</th>
+                            <th>Experience</th>
+                            <th>Availability</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for mech in mechanics %}
+                        <tr>
+                            <td>
+                                <div style="display:flex; align-items:center; gap:0.625rem;">
+                                    <div class="kpi-icon teal" style="width:36px;height:36px;border-radius:8px;font-size:0.9rem;flex-shrink:0;">
+                                        <i class="bi bi-person-gear"></i>
+                                    </div>
+                                    <div>
+                                        <div style="font-weight:700; font-size:0.875rem;">{{ mech.user.username }}</div>
+                                        <div style="font-size:0.75rem; color:var(--text-muted);">{{ mech.phone_number|default:"—" }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td style="font-size:0.85rem; color:var(--text-secondary);">{{ mech.user.email }}</td>
+                            <td style="font-size:0.875rem; font-weight:600; color:var(--brand-primary);">{{ mech.specialization|default:"General" }}</td>
+                            <td style="font-size:0.875rem;">{{ mech.experience_years }} yrs</td>
+                            <td>
+                                {% if mech.is_available %}
+                                    <span class="badge badge-completed"><i class="bi bi-circle-fill" style="font-size:0.4rem;"></i> Available</span>
+                                {% else %}
+                                    <span class="badge badge-cancelled"><i class="bi bi-circle-fill" style="font-size:0.4rem;"></i> Busy</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="card-body">
+                <div class="empty-state" style="padding:2rem;">
+                    <i class="bi bi-people" style="font-size:2rem;"></i>
+                    <p>No mechanics registered yet. Use the form to add one.</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Add Form -->
+    <div class="col-lg-4">
+        <div class="card" style="position:sticky; top:76px;">
+            <div class="card-header"><i class="bi bi-person-plus-fill"></i> Add New Mechanic</div>
+            <div class="card-body">
+                <form method="POST" action="{% url 'mechanic_add' %}">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label class="form-label" for="username">Username</label>
+                        <input type="text" id="username" name="username" class="form-control"
+                               placeholder="e.g. mech_sam" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="email">Email</label>
+                        <input type="email" id="email" name="email" class="form-control"
+                               placeholder="sam@workshop.com" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="password">Password</label>
+                        <input type="password" id="password" name="password" class="form-control"
+                               placeholder="••••••••" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="phone_number">Phone Number</label>
+                        <input type="text" id="phone_number" name="phone_number" class="form-control"
+                               placeholder="+91 9876543210" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="specialization">Specialization</label>
+                        <input type="text" id="specialization" name="specialization" class="form-control"
+                               placeholder="e.g. Engine, Brakes, AC" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="experience_years">Experience (Years)</label>
+                        <input type="number" id="experience_years" name="experience_years"
+                               class="form-control" min="0" value="1" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-plus-circle"></i> Create Mechanic Account
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

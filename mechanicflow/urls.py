@@ -1,0 +1,45 @@
+from django.contrib import admin
+from django.contrib.auth import views as auth_views
+from django.urls import path
+
+from vehicleapp import views
+
+urlpatterns = [
+    path('admin/', admin.site.urls),
+    path('', views.home, name='home'),
+    path('login/', auth_views.LoginView.as_view(template_name='auth/login.html'), name='login'),
+    path('logout/', auth_views.LogoutView.as_view(), name='logout'),
+    path('register/', views.register, name='register'),
+    path('dashboard/', views.dashboard, name='dashboard'),
+    path('dashboard/customer/', views.customer_dashboard, name='customer_dashboard'),
+    path('dashboard/mechanic/', views.mechanic_dashboard, name='mechanic_dashboard'),
+    path('profile/', views.profile_view, name='profile'),
+    path('vehicles/', views.vehicles, name='vehicles'),
+    path('vehicles/add/', views.vehicle_add, name='vehicle_add'),
+    path('vehicles/edit/<int:pk>/', views.vehicle_edit, name='vehicle_edit'),
+    path('vehicles/delete/<int:pk>/', views.vehicle_delete, name='vehicle_delete'),
+    path('book-service/', views.booking_create, name='booking_create'),
+    path('bookings/', views.bookings, name='bookings'),
+    path('bookings/<int:pk>/', views.booking_detail, name='booking_detail'),
+    path('bookings/<int:pk>/cancel/', views.booking_cancel, name='booking_cancel'),
+    path('bookings/<int:pk>/accept/', views.booking_accept, name='booking_accept'),
+    path('bookings/<int:pk>/reject/', views.booking_reject, name='booking_reject'),
+    path('bookings/<int:pk>/status/', views.booking_status_update, name='booking_status_update'),
+    path('bookings/<int:pk>/repair-update/', views.booking_repair_update, name='booking_repair_update'),
+    path('booking/<int:pk>/repair-update/', views.booking_repair_update, name='booking_repair_update_alias'),
+    path('notifications/read-all/', views.notifications_read_all, name='notifications_read_all'),
+    path('mechanic/add/', views.mechanic_add, name='mechanic_add'),
+    path('mechanic/schedule/', views.mechanic_schedule, name='mechanic_schedule'),
+    path('mechanic/schedule/delete/<int:pk>/', views.mechanic_schedule_delete, name='mechanic_schedule_delete'),
+    path('admin-dashboard/', views.admin_dashboard, name='admin_dashboard'),
+    path('admin-dashboard/customers/', views.admin_customers, name='admin_customers'),
+    path('admin-dashboard/mechanics/', views.admin_mechanics, name='admin_mechanics'),
+    path('admin-dashboard/services/', views.admin_services, name='admin_services'),
+    path('admin-dashboard/services/add/', views.service_add, name='service_add'),
+    path('admin-dashboard/services/edit/<int:pk>/', views.service_edit, name='service_edit'),
+    path('admin-dashboard/services/delete/<int:pk>/', views.service_delete, name='service_delete'),
+    path('admin-dashboard/reports/', views.admin_reports, name='admin_reports'),
+    path('payment/<int:booking_id>/checkout/', views.payment_checkout, name='payment_checkout'),
+    path('payment/<int:booking_id>/verify/', views.payment_verify, name='payment_verify'),
+    path('payment/<int:booking_id>/receipt/', views.payment_receipt, name='payment_receipt'),
+]

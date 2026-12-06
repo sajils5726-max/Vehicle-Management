@@ -1,0 +1,189 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 class="page-title">Management Reports</h1>
+    <p class="page-subtitle">Filter, analyse, and review workshop operations, revenue, and booking logs</p>
+</div>
+
+<div class="row g-4">
+    <!-- Filter Panel -->
+    <div class="col-lg-3">
+        <div class="card" style="position:sticky; top:76px;">
+            <div class="card-header"><i class="bi bi-funnel-fill"></i> Filters</div>
+            <div class="card-body">
+                <form method="GET" action="{% url 'admin_reports' %}">
+                    <div class="mb-3">
+                        <label class="form-label" for="report_type">Report Type</label>
+                        <select id="report_type" name="report_type" class="form-select" required>
+                            <option value="all"          {% if report_type == 'all' %}selected{% endif %}>All Bookings</option>
+                            <option value="completed"    {% if report_type == 'completed' %}selected{% endif %}>Completed Services</option>
+                            <option value="cancelled"    {% if report_type == 'cancelled' %}selected{% endif %}>Cancelled Bookings</option>
+                            <option value="service-wise" {% if report_type == 'service-wise' %}selected{% endif %}>Service-wise Volume</option>
+                            <option value="payments"     {% if report_type == 'payments' %}selected{% endif %}>Payment Audit</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="start_date">Start Date</label>
+                        <input type="date" id="start_date" name="start_date" class="form-control" value="{{ start_date }}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="end_date">End Date</label>
+                        <input type="date" id="end_date" name="end_date" class="form-control" value="{{ end_date }}">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-arrow-clockwise"></i> Generate Report
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Panel -->
+    <div class="col-lg-9">
+        <div class="card">
+            {% if report_type == 'service-wise' %}
+            <div class="card-header"><i class="bi bi-pie-chart-fill"></i> Service-wise Booking Volume</div>
+            {% if service_report %}
+            <div style="overflow-x:auto;">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Service Package</th>
+                            <th>Bookings</th>
+                            <th>Estimated Revenue</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in service_report %}
+                        <tr>
+                            <td style="font-weight:700;">{{ item.service__name }}</td>
+                            <td>
+                                <span class="badge badge-accepted">{{ item.count }} bookings</span>
+                            </td>
+                            <td style="font-weight:700; color:var(--brand-primary);">&#8377;{{ item.total_cost }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="card-body">
+                <div class="empty-state" style="padding:2rem;">
+                    <i class="bi bi-pie-chart" style="font-size:2rem;"></i>
+                    <p>No data available for this query.</p>
+                </div>
+            </div>
+            {% endif %}
+
+            {% elif report_type == 'payments' %}
+            <div class="card-header"><i class="bi bi-receipt-cutoff"></i> Payment &amp; Transaction Audit</div>
+            {% if payments %}
+            <div style="overflow-x:auto;">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Transaction ID</th>
+                            <th>Booking</th>
+                            <th>Customer</th>
+                            <th>Method</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for pay in payments %}
+                        <tr>
+                            <td style="font-family:monospace; font-size:0.78rem; color:var(--text-secondary);">
+                                {{ pay.transaction_id|default:"Pending" }}
+                            </td>
+                            <td style="font-family:monospace; font-size:0.8rem; color:var(--text-secondary);">
+                                {{ pay.booking.booking_id }}
+                            </td>
+                            <td style="font-weight:500;">{{ pay.customer.username }}</td>
+                            <td style="font-size:0.875rem;">{{ pay.get_payment_method_display }}</td>
+                            <td>
+                                <span class="badge {% if pay.status == 'Paid' %}badge-completed{% else %}badge-pending{% endif %}">
+                                    {{ pay.status }}
+                                </span>
+                            </td>
+                            <td style="font-size:0.82rem; color:var(--text-secondary);">
+                                {{ pay.payment_date|date:"d M Y H:i"|default:"—" }}
+                            </td>
+                            <td style="font-weight:700; color:var(--brand-primary);">&#8377;{{ pay.total_amount }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="card-body">
+                <div class="empty-state" style="padding:2rem;">
+                    <i class="bi bi-receipt" style="font-size:2rem;"></i>
+                    <p>No payment records found.</p>
+                </div>
+            </div>
+            {% endif %}
+
+            {% else %}
+            <div class="card-header">
+                <i class="bi bi-list-check"></i>
+                {% if report_type == 'completed' %}Completed Services
+                {% elif report_type == 'cancelled' %}Cancelled Bookings
+                {% else %}All Bookings{% endif %}
+                {% if bookings %}
+                    <span class="ms-auto badge badge-accepted" style="font-size:0.75rem;">{{ bookings.count }} records</span>
+                {% endif %}
+            </div>
+            {% if bookings %}
+            <div style="overflow-x:auto;">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Booking ID</th>
+                            <th>Customer</th>
+                            <th>Vehicle</th>
+                            <th>Service</th>
+                            <th>Mechanic</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for bk in bookings %}
+                        <tr>
+                            <td style="font-family:monospace; font-size:0.8rem; color:var(--text-secondary);">{{ bk.booking_id }}</td>
+                            <td style="font-weight:500;">{{ bk.customer.username }}</td>
+                            <td style="font-size:0.875rem;">{{ bk.vehicle.brand }} {{ bk.vehicle.model }}</td>
+                            <td style="font-size:0.875rem;">{{ bk.service.name }}</td>
+                            <td style="font-size:0.875rem; color:var(--text-secondary);">{{ bk.mechanic.username|default:"Auto-assign" }}</td>
+                            <td style="font-size:0.85rem; color:var(--text-secondary);">{{ bk.preferred_date }}</td>
+                            <td>
+                                <span class="badge
+                                    {% if bk.status == 'Pending' %}badge-pending
+                                    {% elif bk.status == 'Accepted' %}badge-accepted
+                                    {% elif bk.status == 'Completed' or bk.status == 'Repair Completed' %}badge-completed
+                                    {% elif bk.status == 'Cancelled' or bk.status == 'Rejected' %}badge-cancelled
+                                    {% else %}badge-service{% endif %}">
+                                    {{ bk.status }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="card-body">
+                <div class="empty-state" style="padding:2rem;">
+                    <i class="bi bi-calendar-x" style="font-size:2rem;"></i>
+                    <p>No records match your filter criteria.</p>
+                </div>
+            </div>
+            {% endif %}
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

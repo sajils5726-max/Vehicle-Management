@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f2742">
+    <title>MechanicFlow | Vehicle Service Management</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --brand-primary: #2563eb;
+            --brand-primary-dark: #1d4ed8;
+            --brand-primary-soft: #eff6ff;
+            --brand-secondary: #0f2742;
+            --brand-accent: #f59e0b;
+            --surface-bg: #f5f7fb;
+            --surface-card: #ffffff;
+            --surface-subtle: #f8fafc;
+            --surface-sidebar: #0f2742;
+            --sidebar-text: #cbd5e1;
+            --sidebar-active: #ffffff;
+            --sidebar-active-bg: rgba(255,255,255,0.12);
+            --text-primary: #102a43;
+            --text-secondary: #52667a;
+            --text-muted: #8292a6;
+            --border-color: #dfe7ef;
+            --border-strong: #cbd5e1;
+            --border-radius: 10px;
+            --border-radius-lg: 14px;
+            --shadow-sm: 0 1px 2px rgba(15,39,66,0.04), 0 3px 10px rgba(15,39,66,0.04);
+            --shadow-md: 0 8px 24px rgba(15,39,66,0.08);
+            --shadow-lg: 0 18px 45px rgba(15,39,66,0.12);
+            --status-pending: #d97706;
+            --status-accepted: #2563eb;
+            --status-received: #7c3aed;
+            --status-service: #0891b2;
+            --status-completed: #059669;
+            --status-cancelled: #dc2626;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            min-width: 320px;
+            margin: 0;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--surface-bg);
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a { transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease; }
+        button, input, select, textarea { font: inherit; }
+        button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+            outline: 3px solid rgba(37,99,235,0.24);
+            outline-offset: 2px;
+        }
+
+        /* Navigation */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 1030;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 68px;
+            padding: 0 2rem;
+            background: rgba(255,255,255,0.96);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: 0 2px 12px rgba(15,39,66,0.04);
+            backdrop-filter: blur(12px);
+        }
+
+        .brand-logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.7rem;
+            color: var(--brand-secondary);
+            font-size: 1.05rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .brand-logo:hover { color: var(--brand-primary); }
+
+        .brand-logo .logo-mark {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            color: #fff;
+            background: var(--brand-primary);
+            border-radius: 10px;
+            box-shadow: 0 5px 12px rgba(37,99,235,0.25);
+            font-size: 0.95rem;
+        }
+
+        .topbar-nav {
+            display: flex;
+            align-items: center;
+            gap: 0.2rem;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .topbar-nav .nav-item a {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.5rem 0.72rem;
+            color: var(--text-secondary);
+            border: 1px solid transparent;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .topbar-nav .nav-item a:hover,
+        .topbar-nav .nav-item a.active {
+            color: var(--brand-primary);
+            background: var(--brand-primary-soft);
+            border-color: #dbeafe;
+        }
+
+        .topbar-nav .nav-item a i { font-size: 0.92rem; }
+
+        .logout-form { display: inline; margin: 0; }
+
+        .btn-topbar-logout {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.45rem 0.8rem !important;
+            color: #b42318 !important;
+            background: #fff7f5 !important;
+            border-color: #fecdca !important;
+            border-radius: 8px !important;
+        }
+
+        .btn-topbar-logout:hover {
+            color: #912018 !important;
+            background: #fee4e2 !important;
+            border-color: #fda29b !important;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            padding: 0;
+            color: var(--text-secondary);
+            background: #fff;
+            border: 1px solid var(--border-color);
+            border-radius: 9px;
+            cursor: pointer;
+        }
+
+        .mobile-menu-btn:hover { color: var(--brand-primary); border-color: #bfdbfe; background: var(--brand-primary-soft); }
+
+        .mobile-nav {
+            display: none;
+            position: fixed;
+            top: 68px;
+            right: 0;
+            left: 0;
+            z-index: 1020;
+            padding: 0.65rem 1.25rem 0.8rem;
+            background: rgba(255,255,255,0.98);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: var(--shadow-md);
+        }
+
+        .mobile-nav.open { display: block; }
+
+        .mobile-nav .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.7rem 0.25rem;
+            color: var(--text-secondary);
+            border-bottom: 1px solid #edf2f7;
+            font-size: 0.88rem;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .mobile-nav .nav-link:last-child { border-bottom: 0; }
+        .mobile-nav .nav-link:hover { color: var(--brand-primary); }
+        .mobile-logout-form { margin: 0; }
+        .mobile-logout-form .nav-link { width: 100%; background: transparent; border: 0; border-bottom: 1px solid #edf2f7; text-align: left; cursor: pointer; }
+        .mobile-logout-form .nav-link:hover { color: #b42318; }
+
+        /* Page framework */
+        .page-wrapper { min-height: calc(100vh - 68px); }
+
+        .main-content {
+            width: min(100% - 3rem, 1220px);
+            margin: 0 auto;
+            padding: 2.25rem 0 3rem;
+        }
+
+        .page-title {
+            margin: 0;
+            color: var(--brand-secondary);
+            font-size: 1.55rem;
+            font-weight: 800;
+            letter-spacing: -0.035em;
+            line-height: 1.2;
+        }
+
+        .page-subtitle {
+            margin: 0.35rem 0 0;
+            color: var(--text-secondary);
+            font-size: 0.86rem;
+        }
+
+        .section-heading {
+            margin: 0;
+            color: var(--brand-secondary);
+            font-size: 1.35rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+        }
+
+        .section-subheading { color: var(--text-secondary); font-size: 0.88rem; }
+
+        /* Cards and panels */
+        .card,
+        .table-card {
+            overflow: hidden;
+            background: var(--surface-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            min-height: 54px;
+            padding: 0.9rem 1.2rem;
+            color: var(--brand-secondary);
+            background: #fff;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.88rem;
+            font-weight: 700;
+        }
+
+        .card-header i { color: var(--brand-primary); font-size: 1rem; }
+        .card-body { padding: 1.25rem; }
+
+        .kpi-card {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+            min-height: 104px;
+            padding: 1rem 1.15rem;
+            background: var(--surface-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .kpi-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+
+        .kpi-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 auto;
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+        }
+
+        .kpi-icon.blue { color: #1d4ed8; background: #eff6ff; }
+        .kpi-icon.green { color: #047857; background: #ecfdf5; }
+        .kpi-icon.amber { color: #b45309; background: #fffbeb; }
+        .kpi-icon.violet { color: #6d28d9; background: #f5f3ff; }
+        .kpi-icon.red { color: #b91c1c; background: #fef2f2; }
+        .kpi-icon.teal { color: #0f766e; background: #f0fdfa; }
+
+        .kpi-value { color: var(--brand-secondary); font-size: 1.45rem; font-weight: 800; line-height: 1.1; }
+        .kpi-label { margin-top: 0.25rem; color: var(--text-secondary); font-size: 0.76rem; font-weight: 500; }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            min-height: 38px;
+            padding: 0.5rem 0.95rem;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            line-height: 1.2;
+            text-decoration: none;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+        }
+
+        .btn:hover { transform: translateY(-1px); }
+        .btn-primary { color: #fff; background: var(--brand-primary); border-color: var(--brand-primary); box-shadow: 0 4px 10px rgba(37,99,235,0.16); }
+        .btn-primary:hover { color: #fff; background: var(--brand-primary-dark); border-color: var(--brand-primary-dark); box-shadow: 0 7px 14px rgba(37,99,235,0.2); }
+        .btn-outline-primary { color: var(--brand-primary); background: #fff; border-color: #b8cdf5; }
+        .btn-outline-primary:hover { color: #fff; background: var(--brand-primary); border-color: var(--brand-primary); }
+        .btn-secondary { color: var(--text-secondary); background: #fff; border-color: var(--border-strong); }
+        .btn-secondary:hover { color: var(--text-primary); background: var(--surface-subtle); border-color: #94a3b8; }
+        .btn-success { color: #fff; background: #059669; border-color: #059669; }
+        .btn-success:hover { color: #fff; background: #047857; border-color: #047857; }
+        .btn-danger { color: #b42318; background: #fff7f5; border-color: #fecdca; }
+        .btn-danger:hover { color: #fff; background: #dc2626; border-color: #dc2626; }
+        .btn-sm { min-height: 32px; padding: 0.36rem 0.7rem; font-size: 0.76rem; }
+
+        /* Forms */
+        .form-label {
+            margin-bottom: 0.4rem;
+            color: var(--text-secondary);
+            font-size: 0.76rem;
+            font-weight: 700;
+        }
+
+        .form-control, .form-select {
+            min-height: 40px;
+            padding: 0.55rem 0.8rem;
+            color: var(--text-primary);
+            background-color: #fff;
+            border: 1px solid var(--border-strong);
+            border-radius: 8px;
+            font-size: 0.84rem;
+            box-shadow: none;
+            transition: border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .form-control::placeholder { color: #a0aec0; }
+        .form-control:focus, .form-select:focus { color: var(--text-primary); border-color: #7aa7f8; box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
+        textarea.form-control { min-height: 88px; resize: vertical; }
+
+        /* Tables */
+        .table { margin-bottom: 0; color: var(--text-primary); font-size: 0.82rem; }
+        .table thead th { padding: 0.78rem 1rem; color: var(--text-secondary); background: var(--surface-subtle); border-bottom: 1px solid var(--border-color); font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+        .table tbody td { padding: 0.86rem 1rem; vertical-align: middle; border-bottom: 1px solid #edf2f7; }
+        .table tbody tr:last-child td { border-bottom: 0; }
+        .table tbody tr:hover td { background: #fbfdff; }
+        .table-responsive { scrollbar-color: #cbd5e1 transparent; }
+
+        /* Status badges */
+        .badge { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.34em 0.72em; border-radius: 999px; font-size: 0.67rem; font-weight: 800; letter-spacing: 0.01em; }
+        .badge-pending { color: #92400e; background: #fffbeb; border: 1px solid #fde68a; }
+        .badge-accepted { color: #1d4ed8; background: #eff6ff; border: 1px solid #bfdbfe; }
+        .badge-received { color: #6d28d9; background: #f5f3ff; border: 1px solid #ddd6fe; }
+        .badge-service { color: #0e7490; background: #ecfeff; border: 1px solid #a5f3fc; }
+        .badge-completed, .badge-ready { color: #047857; background: #ecfdf5; border: 1px solid #a7f3d0; }
+        .badge-cancelled, .badge-rejected { color: #b42318; background: #fff7f5; border: 1px solid #fecdca; }
+
+        /* Alerts and notifications */
+        .alert { border-radius: 9px; border-width: 1px 1px 1px 4px; font-size: 0.82rem; }
+        .alert-success { border-left-color: #059669; }
+        .alert-danger { border-left-color: #dc2626; }
+        .alert-warning { border-left-color: #d97706; }
+        .alert-info { border-left-color: var(--brand-primary); }
+
+        .toast-container-fixed { position: fixed; top: 82px; right: 1.2rem; z-index: 2000; display: flex; flex-direction: column; gap: 0.55rem; width: min(360px, calc(100% - 2rem)); }
+        .toast-msg { display: flex; align-items: flex-start; gap: 0.7rem; padding: 0.85rem 0.95rem; background: #fff; border: 1px solid var(--border-color); border-left: 4px solid var(--brand-primary); border-radius: 9px; box-shadow: var(--shadow-md); animation: slideInRight 0.25s ease-out; }
+        .toast-msg.success { border-left-color: #059669; }
+        .toast-msg.error { border-left-color: #dc2626; }
+        .toast-msg.warning { border-left-color: #d97706; }
+        .toast-msg.info { border-left-color: var(--brand-primary); }
+        .toast-msg .toast-icon { flex-shrink: 0; margin-top: 0.1rem; color: var(--brand-primary); font-size: 0.95rem; }
+        .toast-msg.success .toast-icon { color: #059669; }
+        .toast-msg.error .toast-icon { color: #dc2626; }
+        .toast-msg.warning .toast-icon { color: #d97706; }
+        .toast-msg .toast-text { flex: 1; color: var(--text-primary); font-size: 0.8rem; }
+        .toast-close-btn { flex-shrink: 0; padding: 0; color: var(--text-muted); background: transparent; border: 0; cursor: pointer; line-height: 1; }
+        .toast-close-btn:hover { color: var(--text-primary); }
+
+        /* Empty states and footer */
+        .empty-state { padding: 3rem 1.5rem; color: var(--text-secondary); text-align: center; }
+        .empty-state i { display: block; margin-bottom: 0.75rem; color: #b5c2d0; font-size: 2.25rem; }
+        .empty-state p { margin-bottom: 1rem; font-size: 0.84rem; }
+        .section-divider { height: 1px; margin: 1.5rem 0; background: var(--border-color); }
+        .link-primary { color: var(--brand-primary); font-weight: 700; text-decoration: none; }
+        .link-primary:hover { color: var(--brand-primary-dark); text-decoration: underline; }
+
+        footer { padding: 1.4rem 1.5rem; color: var(--text-muted); background: #fff; border-top: 1px solid var(--border-color); font-size: 0.75rem; text-align: center; }
+        footer p { margin: 0; }
+
+        @keyframes slideInRight { from { opacity: 0; transform: translateX(110%); } to { opacity: 1; transform: translateX(0); } }
+
+        @media (max-width: 992px) {
+            .topbar { padding: 0 1.25rem; }
+            .main-content { width: min(100% - 2.5rem, 1220px); }
+            .topbar-nav .nav-item a { padding-right: 0.5rem; padding-left: 0.5rem; }
+        }
+
+        @media (max-width: 768px) {
+            .topbar { min-height: 62px; }
+            .topbar-nav { display: none !important; }
+            .mobile-menu-btn { display: inline-flex; }
+            .mobile-nav { top: 62px; }
+            .main-content { width: min(100% - 2rem, 1220px); padding-top: 1.5rem; }
+            .page-title { font-size: 1.35rem; }
+            .card-body { padding: 1rem; }
+            .card-header { padding: 0.8rem 1rem; }
+            .table thead th, .table tbody td { padding-right: 0.75rem; padding-left: 0.75rem; }
+        }
+
+        @media (max-width: 480px) {
+            .brand-logo { font-size: 0.98rem; }
+            .brand-logo .logo-mark { width: 34px; height: 34px; }
+            .main-content { width: min(100% - 1.25rem, 1220px); }
+        }
+
+        @media print {
+            .topbar, .mobile-nav, footer, .btn, .toast-container-fixed { display: none !important; }
+            .page-wrapper { min-height: 0; }
+            .main-content { width: 100%; max-width: none; padding: 0; }
+            .card, .table-card { box-shadow: none; }
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<div class="toast-container-fixed" aria-live="polite" aria-atomic="true">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="toast-msg {{ message.tags }}" role="alert">
+                <span class="toast-icon">
+                    {% if message.tags == 'success' %}<i class="bi bi-check-circle-fill"></i>
+                    {% elif message.tags == 'error' %}<i class="bi bi-x-circle-fill"></i>
+                    {% elif message.tags == 'warning' %}<i class="bi bi-exclamation-triangle-fill"></i>
+                    {% else %}<i class="bi bi-info-circle-fill"></i>{% endif %}
+                </span>
+                <span class="toast-text">{{ message }}</span>
+                <button type="button" class="toast-close-btn" onclick="this.parentElement.remove()" aria-label="Close notification">
+                    <i class="bi bi-x"></i>
+                </button>
+            </div>
+        {% endfor %}
+    {% endif %}
+</div>
+
+<header class="topbar">
+    <a href="{% url 'home' %}" class="brand-logo" aria-label="MechanicFlow home">
+        <span class="logo-mark"><i class="bi bi-wrench-adjustable-circle-fill"></i></span>
+        <span>MechanicFlow</span>
+    </a>
+
+    <ul class="topbar-nav d-none d-md-flex">
+        <li class="nav-item"><a href="{% url 'home' %}"><i class="bi bi-house"></i> Home</a></li>
+        {% if user.is_authenticated %}
+            <li class="nav-item"><a href="{% url 'dashboard' %}"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+            {% if user.profile.role == 'customer' %}
+                <li class="nav-item"><a href="{% url 'vehicles' %}"><i class="bi bi-car-front"></i> Vehicles</a></li>
+                <li class="nav-item"><a href="{% url 'booking_create' %}"><i class="bi bi-calendar-plus"></i> Book Service</a></li>
+            {% endif %}
+            <li class="nav-item"><a href="{% url 'bookings' %}"><i class="bi bi-clipboard-check"></i> Bookings</a></li>
+            {% if user.profile.role == 'admin' or user.is_superuser %}
+                <li class="nav-item"><a href="{% url 'admin_reports' %}"><i class="bi bi-bar-chart-line"></i> Reports</a></li>
+            {% endif %}
+            <li class="nav-item"><a href="{% url 'profile' %}"><i class="bi bi-person-gear"></i> Profile</a></li>
+            <li class="nav-item" style="margin-left:0.4rem;"><form method="post" action="{% url 'logout' %}" class="logout-form">{% csrf_token %}<button type="submit" class="btn-topbar-logout"><i class="bi bi-box-arrow-right"></i> Logout</button></form></li>
+        {% else %}
+            <li class="nav-item"><a href="{% url 'login' %}"><i class="bi bi-box-arrow-in-right"></i> Login</a></li>
+            <li class="nav-item"><a href="{% url 'register' %}" class="btn btn-primary btn-sm"><i class="bi bi-person-plus"></i> Register</a></li>
+        {% endif %}
+    </ul>
+
+    <button type="button" class="mobile-menu-btn d-md-none" onclick="toggleMobileNav()" aria-label="Open navigation menu" aria-controls="mobileNav" aria-expanded="false">
+        <i class="bi bi-list" style="font-size:1.25rem;"></i>
+    </button>
+</header>
+
+<nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
+    <a href="{% url 'home' %}" class="nav-link"><i class="bi bi-house"></i> Home</a>
+    {% if user.is_authenticated %}
+        <a href="{% url 'dashboard' %}" class="nav-link"><i class="bi bi-speedometer2"></i> Dashboard</a>
+        {% if user.profile.role == 'customer' %}
+            <a href="{% url 'vehicles' %}" class="nav-link"><i class="bi bi-car-front"></i> Vehicles</a>
+            <a href="{% url 'booking_create' %}" class="nav-link"><i class="bi bi-calendar-plus"></i> Book Service</a>
+        {% endif %}
+        <a href="{% url 'bookings' %}" class="nav-link"><i class="bi bi-clipboard-check"></i> Bookings</a>
+        {% if user.profile.role == 'admin' or user.is_superuser %}
+            <a href="{% url 'admin_reports' %}" class="nav-link"><i class="bi bi-bar-chart-line"></i> Reports</a>
+        {% endif %}
+        <a href="{% url 'profile' %}" class="nav-link"><i class="bi bi-person-gear"></i> Profile</a>
+        <form method="post" action="{% url 'logout' %}" class="mobile-logout-form">{% csrf_token %}<button type="submit" class="nav-link text-danger"><i class="bi bi-box-arrow-right"></i> Logout</button></form>
+    {% else %}
+        <a href="{% url 'login' %}" class="nav-link"><i class="bi bi-box-arrow-in-right"></i> Login</a>
+        <a href="{% url 'register' %}" class="nav-link"><i class="bi bi-person-plus"></i> Register</a>
+    {% endif %}
+</nav>
+
+<div class="page-wrapper">
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+</div>
+
+<footer>
+    <p>&copy; 2026 MechanicFlow &mdash; Vehicle Service Management System</p>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script>
+    setTimeout(() => {
+        document.querySelectorAll('.toast-msg').forEach(toast => {
+            toast.style.opacity = '0';
+            toast.style.transform = 'translateX(110%)';
+            toast.style.transition = 'all 0.3s ease';
+            setTimeout(() => toast.remove(), 300);
+        });
+    }, 5000);
+
+    function toggleMobileNav() {
+        const nav = document.getElementById('mobileNav');
+        const button = document.querySelector('.mobile-menu-btn');
+        if (!nav) return;
+        const isOpen = nav.classList.toggle('open');
+        if (button) button.setAttribute('aria-expanded', String(isOpen));
+    }
+
+    document.addEventListener('click', function(event) {
+        const nav = document.getElementById('mobileNav');
+        const button = document.querySelector('.mobile-menu-btn');
+        if (nav && button && !nav.contains(event.target) && !button.contains(event.target)) {
+            nav.classList.remove('open');
+            button.setAttribute('aria-expanded', 'false');
+        }
+    });
+</script>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>

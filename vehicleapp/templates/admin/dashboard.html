@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="d-flex align-items-start justify-content-between mb-4 flex-wrap gap-3">
+    <div>
+        <h1 class="page-title">Administrator Dashboard</h1>
+        <p class="page-subtitle">Workshop performance overview and management controls</p>
+    </div>
+    <a href="{% url 'admin_reports' %}" class="btn btn-primary">
+        <i class="bi bi-bar-chart-line"></i> View Reports
+    </a>
+</div>
+
+<!-- KPI Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="kpi-card">
+            <div class="kpi-icon blue"><i class="bi bi-people-fill"></i></div>
+            <div>
+                <div class="kpi-value">{{ stats.total_customers }}</div>
+                <div class="kpi-label">Total Customers</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="kpi-card">
+            <div class="kpi-icon teal"><i class="bi bi-person-gear"></i></div>
+            <div>
+                <div class="kpi-value">{{ stats.total_mechanics }}</div>
+                <div class="kpi-label">Total Mechanics</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="kpi-card">
+            <div class="kpi-icon violet"><i class="bi bi-calendar2-check-fill"></i></div>
+            <div>
+                <div class="kpi-value">{{ stats.total_bookings }}</div>
+                <div class="kpi-label">Total Bookings</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="kpi-card">
+            <div class="kpi-icon green"><i class="bi bi-currency-rupee"></i></div>
+            <div>
+                <div class="kpi-value">&#8377;{{ stats.total_revenue|floatformat:0 }}</div>
+                <div class="kpi-label">Total Revenue</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Recent Bookings -->
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-clock-history"></i> Recent Bookings</span>
+                <a href="{% url 'bookings' %}" class="link-primary" style="font-size:0.8rem;">View all</a>
+            </div>
+            {% if recent_bookings %}
+            <div style="overflow-x:auto;">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Booking ID</th>
+                            <th>Customer</th>
+                            <th>Vehicle</th>
+                            <th>Service</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in recent_bookings %}
+                        <tr>
+                            <td><span style="font-family:monospace; font-size:0.8rem; color:var(--text-secondary);">{{ booking.booking_id }}</span></td>
+                            <td style="font-weight:500;">{{ booking.customer.username }}</td>
+                            <td>{{ booking.vehicle.brand }} {{ booking.vehicle.model }}</td>
+                            <td>{{ booking.service.name }}</td>
+                            <td style="color:var(--text-secondary); font-size:0.85rem;">{{ booking.preferred_date }}</td>
+                            <td>
+                                <span class="badge
+                                    {% if booking.status == 'Pending' %}badge-pending
+                                    {% elif booking.status == 'Accepted' %}badge-accepted
+                                    {% elif booking.status == 'Vehicle Received' %}badge-received
+                                    {% elif booking.status == 'Under Service' %}badge-service
+                                    {% elif booking.status == 'Completed' or booking.status == 'Repair Completed' %}badge-completed
+                                    {% elif booking.status == 'Ready for Delivery' %}badge-ready
+                                    {% else %}badge-cancelled{% endif %}">
+                                    {{ booking.status }}
+                                </span>
+                            </td>
+                            <td>
+                                <a href="{% url 'booking_detail' booking.pk %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="card-body">
+                <div class="empty-state" style="padding:2rem;">
+                    <i class="bi bi-clipboard"></i>
+                    <p>No bookings in the system yet.</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Quick Nav -->
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-grid-fill"></i> Management</div>
+            <div class="card-body" style="padding:0.75rem;">
+                <div class="d-flex flex-column gap-2">
+                    <a href="{% url 'admin_mechanics' %}" class="d-flex align-items-center justify-content-between p-3 rounded-2 text-decoration-none"
+                       style="background:#f8fafc; border:1px solid var(--border-color); color:var(--text-primary); font-weight:600; font-size:0.875rem; transition:all 0.15s;">
+                        <span><i class="bi bi-person-gear me-2" style="color:var(--brand-primary);"></i> Manage Mechanics</span>
+                        <i class="bi bi-chevron-right" style="color:var(--text-muted);"></i>
+                    </a>
+                    <a href="{% url 'admin_customers' %}" class="d-flex align-items-center justify-content-between p-3 rounded-2 text-decoration-none"
+                       style="background:#f8fafc; border:1px solid var(--border-color); color:var(--text-primary); font-weight:600; font-size:0.875rem; transition:all 0.15s;">
+                        <span><i class="bi bi-people me-2" style="color:var(--brand-primary);"></i> Registered Customers</span>
+                        <i class="bi bi-chevron-right" style="color:var(--text-muted);"></i>
+                    </a>
+                    <a href="{% url 'admin_services' %}" class="d-flex align-items-center justify-content-between p-3 rounded-2 text-decoration-none"
+                       style="background:#f8fafc; border:1px solid var(--border-color); color:var(--text-primary); font-weight:600; font-size:0.875rem; transition:all 0.15s;">
+                        <span><i class="bi bi-tools me-2" style="color:var(--brand-primary);"></i> Service Catalogue</span>
+                        <i class="bi bi-chevron-right" style="color:var(--text-muted);"></i>
+                    </a>
+                    <a href="{% url 'admin_reports' %}" class="d-flex align-items-center justify-content-between p-3 rounded-2 text-decoration-none"
+                       style="background:#f8fafc; border:1px solid var(--border-color); color:var(--text-primary); font-weight:600; font-size:0.875rem; transition:all 0.15s;">
+                        <span><i class="bi bi-file-earmark-bar-graph me-2" style="color:var(--brand-primary);"></i> Generate Reports</span>
+                        <i class="bi bi-chevron-right" style="color:var(--text-muted);"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex align-items-start justify-content-between mb-4 flex-wrap gap-3">
+    <div>
+        <h1 class="page-title">Booking History</h1>
+        <p class="page-subtitle">All past and upcoming service appointments</p>
+    </div>
+    {% if user.profile.role == 'customer' %}
+        <a href="{% url 'booking_create' %}" class="btn btn-primary">
+            <i class="bi bi-calendar-plus"></i> New Booking
+        </a>
+    {% endif %}
+</div>
+
+<div class="card">
+    {% if bookings %}
+    <div style="overflow-x:auto;">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Booking ID</th>
+                    {% if user.profile.role != 'customer' %}<th>Customer</th>{% endif %}
+                    <th>Vehicle</th>
+                    <th>Service</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for bk in bookings %}
+                <tr>
+                    <td><span style="font-family:monospace; font-size:0.8rem; color:var(--text-secondary);">{{ bk.booking_id }}</span></td>
+                    {% if user.profile.role != 'customer' %}<td style="font-weight:500;">{{ bk.customer.username }}</td>{% endif %}
+                    <td style="font-size:0.875rem;">
+                        {{ bk.vehicle.brand }} {{ bk.vehicle.model }}<br>
+                        <span style="color:var(--text-muted); font-size:0.78rem; font-family:monospace;">{{ bk.vehicle.registration_number }}</span>
+                    </td>
+                    <td style="font-size:0.875rem;">{{ bk.service.name }}</td>
+                    <td style="font-size:0.85rem; color:var(--text-secondary);">{{ bk.preferred_date }}</td>
+                    <td style="font-size:0.85rem; color:var(--text-secondary);">{{ bk.preferred_time }}</td>
+                    <td>
+                        <span class="badge
+                            {% if bk.status == 'Pending' %}badge-pending
+                            {% elif bk.status == 'Accepted' %}badge-accepted
+                            {% elif bk.status == 'Vehicle Received' %}badge-received
+                            {% elif bk.status == 'Under Service' %}badge-service
+                            {% elif bk.status == 'Repair Completed' or bk.status == 'Completed' %}badge-completed
+                            {% elif bk.status == 'Ready for Delivery' %}badge-ready
+                            {% elif bk.status == 'Cancelled' or bk.status == 'Rejected' %}badge-cancelled
+                            {% else %}badge-service{% endif %}">
+                            {{ bk.status }}
+                        </span>
+                    </td>
+                    <td>
+                        <a href="{% url 'booking_detail' bk.pk %}" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-eye"></i> View
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="card-body">
+        <div class="empty-state">
+            <i class="bi bi-calendar-x"></i>
+            <p>No bookings found.</p>
+            {% if user.profile.role == 'customer' %}
+                <a href="{% url 'booking_create' %}" class="btn btn-primary btn-sm">
+                    <i class="bi bi-calendar-plus"></i> Make Your First Booking
+                </a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

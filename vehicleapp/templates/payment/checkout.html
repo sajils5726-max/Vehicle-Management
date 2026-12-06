@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div style="max-width:580px; margin:0 auto;">
+
+    <div class="mb-4">
+        <h1 class="page-title">Billing Checkout</h1>
+        <p class="page-subtitle">Review charges and choose your payment method</p>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-header">
+            <i class="bi bi-file-earmark-text-fill"></i> Invoice &mdash;
+            <span style="font-family:monospace; color:var(--brand-primary);">{{ booking.booking_id }}</span>
+        </div>
+        <div class="card-body">
+            <div style="display:flex; justify-content:space-between; font-size:0.875rem; padding:0.5rem 0; border-bottom:1px solid #f1f5f9;">
+                <span style="color:var(--text-secondary);">Service: {{ booking.service.name }}</span>
+                <span style="font-weight:600;">&#8377;{{ payment.service_charges }}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:0.875rem; padding:0.5rem 0; border-bottom:1px solid #f1f5f9;">
+                <span style="color:var(--text-secondary);">Labour &amp; Diagnostics</span>
+                <span style="font-weight:600;">&#8377;{{ payment.labor_charges }}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:0.875rem; padding:0.5rem 0; border-bottom:1px solid var(--border-color);">
+                <span style="color:var(--text-secondary);">Additional Parts / Spares</span>
+                <span style="font-weight:600;">&#8377;{{ payment.additional_charges }}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; padding:0.875rem 0 0; font-weight:700;">
+                <span>Total Amount Due</span>
+                <span style="font-size:1.2rem; color:var(--brand-primary);">&#8377;{{ payment.total_amount }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><i class="bi bi-credit-card-2-front-fill"></i> Payment Method</div>
+        <div class="card-body">
+            <form method="POST" action="{% url 'payment_verify' booking.id %}">
+                {% csrf_token %}
+
+                <div class="row g-3 mb-4">
+                    <div class="col-6">
+                        <div class="payment-opt selected" onclick="selectPay(this,'pay_upi')"
+                             style="border:2px solid var(--brand-primary); background:#eff6ff; border-radius:10px; padding:1rem; cursor:pointer; text-align:center; transition:all 0.15s; position:relative;">
+                            <input type="radio" id="pay_upi" name="payment_method" value="UPI" checked
+                                   style="position:absolute;opacity:0;">
+                            <i class="bi bi-phone-fill" style="font-size:1.5rem; color:var(--brand-primary);"></i>
+                            <div style="font-weight:700; font-size:0.875rem; margin-top:0.4rem;">UPI Pay</div>
+                            <div style="font-size:0.72rem; color:var(--text-muted);">GPay, PhonePe, Paytm</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="payment-opt" onclick="selectPay(this,'pay_card')"
+                             style="border:2px solid var(--border-color); background:#f8fafc; border-radius:10px; padding:1rem; cursor:pointer; text-align:center; transition:all 0.15s; position:relative;">
+                            <input type="radio" id="pay_card" name="payment_method" value="Card"
+                                   style="position:absolute;opacity:0;">
+                            <i class="bi bi-credit-card-fill" style="font-size:1.5rem; color:var(--text-secondary);"></i>
+                            <div style="font-weight:700; font-size:0.875rem; margin-top:0.4rem;">Card</div>
+                            <div style="font-size:0.72rem; color:var(--text-muted);">Debit / Credit Cards</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="payment-opt" onclick="selectPay(this,'pay_net')"
+                             style="border:2px solid var(--border-color); background:#f8fafc; border-radius:10px; padding:1rem; cursor:pointer; text-align:center; transition:all 0.15s; position:relative;">
+                            <input type="radio" id="pay_net" name="payment_method" value="Net Banking"
+                                   style="position:absolute;opacity:0;">
+                            <i class="bi bi-bank2" style="font-size:1.5rem; color:var(--text-secondary);"></i>
+                            <div style="font-weight:700; font-size:0.875rem; margin-top:0.4rem;">Net Banking</div>
+                            <div style="font-size:0.72rem; color:var(--text-muted);">All major banks</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="payment-opt" onclick="selectPay(this,'pay_cash')"
+                             style="border:2px solid var(--border-color); background:#f8fafc; border-radius:10px; padding:1rem; cursor:pointer; text-align:center; transition:all 0.15s; position:relative;">
+                            <input type="radio" id="pay_cash" name="payment_method" value="Cash"
+                                   style="position:absolute;opacity:0;">
+                            <i class="bi bi-cash-coin" style="font-size:1.5rem; color:var(--text-secondary);"></i>
+                            <div style="font-weight:700; font-size:0.875rem; margin-top:0.4rem;">Cash</div>
+                            <div style="font-size:0.72rem; color:var(--text-muted);">Pay at workshop</div>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100" style="padding:0.7rem; font-size:1rem;">
+                    <i class="bi bi-shield-lock-fill"></i> Pay &#8377;{{ payment.total_amount }}
+                </button>
+
+                <p style="text-align:center; font-size:0.75rem; color:var(--text-muted); margin-top:0.875rem;">
+                    <i class="bi bi-lock-fill"></i> This is a simulated payment for demonstration purposes.
+                </p>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function selectPay(el, radioId) {
+        document.querySelectorAll('.payment-opt').forEach(c => {
+            c.style.border = '2px solid var(--border-color)';
+            c.style.background = '#f8fafc';
+            c.querySelector('i').style.color = 'var(--text-secondary)';
+        });
+        el.style.border = '2px solid var(--brand-primary)';
+        el.style.background = '#eff6ff';
+        el.querySelector('i').style.color = 'var(--brand-primary)';
+        document.getElementById(radioId).checked = true;
+    }
+</script>
+{% endblock %}

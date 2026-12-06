@@ -1,0 +1,189 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex align-items-start justify-content-between mb-4 flex-wrap gap-3">
+    <div>
+        <h1 class="page-title">My Vehicles</h1>
+        <p class="page-subtitle">Add and manage vehicle profiles for quick service booking</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Vehicle List -->
+    <div class="col-lg-7">
+        {% if vehicles %}
+            {% for vehicle in vehicles %}
+            <div class="card mb-3">
+                <div class="card-body">
+                    <div class="d-flex align-items-start justify-content-between gap-3 flex-wrap">
+                        <div class="d-flex gap-3 align-items-start">
+                            <div class="kpi-icon teal" style="width:52px;height:52px;border-radius:10px;flex-shrink:0;font-size:1.3rem;">
+                                {% if vehicle.vehicle_type|lower == 'bike' or vehicle.vehicle_type|lower == 'motorcycle' %}
+                                    <i class="bi bi-bicycle"></i>
+                                {% else %}
+                                    <i class="bi bi-car-front-fill"></i>
+                                {% endif %}
+                            </div>
+                            <div>
+                                <h3 style="font-size:1.05rem; font-weight:700; margin-bottom:0.2rem;">
+                                    {{ vehicle.brand }} {{ vehicle.model }}
+                                </h3>
+                                <span style="font-size:0.82rem; font-weight:700; color:var(--brand-primary); font-family:monospace;">
+                                    {{ vehicle.registration_number }}
+                                </span>
+
+                                <div class="row mt-2 g-1" style="font-size:0.82rem;">
+                                    <div class="col-6" style="color:var(--text-secondary);">
+                                        Type: <span style="color:var(--text-primary); font-weight:500;">{{ vehicle.vehicle_type }}</span>
+                                    </div>
+                                    <div class="col-6" style="color:var(--text-secondary);">
+                                        Year: <span style="color:var(--text-primary); font-weight:500;">{{ vehicle.manufacturing_year }}</span>
+                                    </div>
+                                    <div class="col-6" style="color:var(--text-secondary);">
+                                        Fuel: <span style="color:var(--text-primary); font-weight:500;">{{ vehicle.fuel_type }}</span>
+                                    </div>
+                                    {% if vehicle.description %}
+                                    <div class="col-12 mt-1" style="color:var(--text-secondary);">
+                                        Note: <span style="color:var(--text-primary); font-style:italic;">{{ vehicle.description }}</span>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button onclick="editVehicle('{{ vehicle.id }}','{{ vehicle.registration_number }}','{{ vehicle.vehicle_type }}','{{ vehicle.brand }}','{{ vehicle.model }}','{{ vehicle.manufacturing_year }}','{{ vehicle.fuel_type }}','{{ vehicle.description|escapejs }}')"
+                                    class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-pencil"></i> Edit
+                            </button>
+                            <a href="{% url 'vehicle_delete' vehicle.pk %}" class="btn btn-sm btn-danger"
+                               onclick="return confirm('Delete this vehicle profile?')">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="card">
+                <div class="card-body">
+                    <div class="empty-state">
+                        <i class="bi bi-car-front"></i>
+                        <p>No vehicles registered yet.<br>Use the form to add your first vehicle.</p>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Add / Edit Form -->
+    <div class="col-lg-5">
+        <div class="card" id="formPanel" style="position:sticky; top:76px;">
+            <div class="card-header">
+                <i class="bi bi-plus-circle-fill" id="formIcon"></i>
+                <span id="formTitle">Add New Vehicle</span>
+            </div>
+            <div class="card-body">
+                <form id="vehicleForm" method="POST" action="{% url 'vehicle_add' %}">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label class="form-label" for="registration_number">Registration Number</label>
+                        <input type="text" id="registration_number" name="registration_number"
+                               class="form-control" placeholder="e.g. KL-01-XX-1234" required>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label class="form-label" for="vehicle_type">Vehicle Type</label>
+                            <select id="vehicle_type" name="vehicle_type" class="form-select" required>
+                                <option value="Car">Car</option>
+                                <option value="Bike">Bike / Motorcycle</option>
+                                <option value="SUV">SUV</option>
+                                <option value="Auto">Auto Rickshaw</option>
+                                <option value="Truck">Truck</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label" for="fuel_type">Fuel Type</label>
+                            <select id="fuel_type" name="fuel_type" class="form-select" required>
+                                <option value="Petrol">Petrol</option>
+                                <option value="Diesel">Diesel</option>
+                                <option value="EV">Electric (EV)</option>
+                                <option value="CNG">CNG</option>
+                                <option value="Hybrid">Hybrid</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label class="form-label" for="brand">Brand</label>
+                            <input type="text" id="brand" name="brand" class="form-control"
+                                   placeholder="e.g. Hyundai" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label" for="model">Model</label>
+                            <input type="text" id="model" name="model" class="form-control"
+                                   placeholder="e.g. i20" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="manufacturing_year">Manufacturing Year</label>
+                        <input type="number" id="manufacturing_year" name="manufacturing_year"
+                               class="form-control" min="1990" max="2027"
+                               placeholder="e.g. 2021" required>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label" for="description">Notes / Remarks</label>
+                        <textarea id="description" name="description" class="form-control" rows="2"
+                                  placeholder="Any modifications, known issues, or notes..."></textarea>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary flex-fill">
+                            <i class="bi bi-floppy2-fill"></i> Save Vehicle
+                        </button>
+                        <button type="button" id="cancelBtn" onclick="resetForm()"
+                                class="btn btn-secondary" style="display:none;">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function editVehicle(id, regNum, type, brand, model, year, fuel, desc) {
+        document.getElementById('formTitle').textContent = 'Edit Vehicle';
+        document.getElementById('formIcon').className = 'bi bi-pencil-fill';
+        const form = document.getElementById('vehicleForm');
+        form.action = `/vehicles/edit/${id}/`;
+        document.getElementById('registration_number').value = regNum;
+        document.getElementById('vehicle_type').value = type;
+        document.getElementById('brand').value = brand;
+        document.getElementById('model').value = model;
+        document.getElementById('manufacturing_year').value = year;
+        document.getElementById('fuel_type').value = fuel;
+        document.getElementById('description').value = desc;
+        document.getElementById('cancelBtn').style.display = 'inline-flex';
+        document.getElementById('formPanel').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetForm() {
+        document.getElementById('formTitle').textContent = 'Add New Vehicle';
+        document.getElementById('formIcon').className = 'bi bi-plus-circle-fill';
+        const form = document.getElementById('vehicleForm');
+        form.action = '/vehicles/add/';
+        form.reset();
+        document.getElementById('cancelBtn').style.display = 'none';
+    }
+</script>
+{% endblock %}

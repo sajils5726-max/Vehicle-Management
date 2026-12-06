@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 class="page-title">Service Catalogue</h1>
+    <p class="page-subtitle">Add, edit, or remove service packages offered by the workshop</p>
+</div>
+
+<div class="row g-4">
+    <!-- Services List -->
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-tools"></i> Service Packages</div>
+            {% if services %}
+            <div style="overflow-x:auto;">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Service Name</th>
+                            <th>Category</th>
+                            <th>Est. Cost</th>
+                            <th>Duration</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for svc in services %}
+                        <tr>
+                            <td>
+                                <div style="font-weight:700; font-size:0.875rem;">{{ svc.name }}</div>
+                                <div style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;">{{ svc.description|truncatewords:8 }}</div>
+                            </td>
+                            <td>
+                                <span class="badge badge-accepted" style="font-size:0.7rem;">{{ svc.get_category_display }}</span>
+                            </td>
+                            <td style="font-weight:700; color:var(--brand-primary);">&#8377;{{ svc.estimated_cost }}</td>
+                            <td style="font-size:0.875rem; color:var(--text-secondary);">{{ svc.estimated_duration_hours }} hrs</td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    <button onclick="editService('{{ svc.id }}','{{ svc.name }}','{{ svc.category }}','{{ svc.estimated_cost }}','{{ svc.estimated_duration_hours }}','{{ svc.description|escapejs }}')"
+                                            class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                    <a href="{% url 'service_delete' svc.pk %}" class="btn btn-sm btn-danger"
+                                       onclick="return confirm('Delete this service package?')">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="card-body">
+                <div class="empty-state" style="padding:2rem;">
+                    <i class="bi bi-tools" style="font-size:2rem;"></i>
+                    <p>No services configured. Add one using the form.</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Add / Edit Form -->
+    <div class="col-lg-4">
+        <div class="card" id="formPanel" style="position:sticky; top:76px;">
+            <div class="card-header">
+                <i class="bi bi-plus-circle-fill" id="formIcon"></i>
+                <span id="formTitle">Add Service</span>
+            </div>
+            <div class="card-body">
+                <form id="serviceForm" method="POST" action="{% url 'service_add' %}">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label class="form-label" for="name">Service Name</label>
+                        <input type="text" id="name" name="name" class="form-control"
+                               placeholder="e.g. Oil Change" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="category">Category</label>
+                        <select id="category" name="category" class="form-select" required>
+                            <option value="General">General Service</option>
+                            <option value="Engine">Engine Repair</option>
+                            <option value="Brake">Brake Repair</option>
+                            <option value="Electrical">Electrical Repair</option>
+                            <option value="Suspension">Suspension &amp; Alignment</option>
+                            <option value="Other">Other Services</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="estimated_cost">Estimated Cost (&#8377;)</label>
+                        <input type="number" step="0.01" id="estimated_cost" name="estimated_cost"
+                               class="form-control" placeholder="e.g. 1500.00" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="estimated_duration_hours">Duration (Hours)</label>
+                        <input type="number" step="0.1" id="estimated_duration_hours" name="estimated_duration_hours"
+                               class="form-control" placeholder="e.g. 2.5" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label" for="description">Description</label>
+                        <textarea id="description" name="description" class="form-control" rows="3"
+                                  placeholder="What does this package include..." required></textarea>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary flex-fill">
+                            <i class="bi bi-floppy2-fill"></i> Save
+                        </button>
+                        <button type="button" id="cancelBtn" onclick="resetForm()"
+                                class="btn btn-secondary" style="display:none;">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function editService(id, name, category, cost, duration, desc) {
+        document.getElementById('formTitle').textContent = 'Edit Service';
+        document.getElementById('formIcon').className = 'bi bi-pencil-fill';
+        const form = document.getElementById('serviceForm');
+        form.action = `/admin-dashboard/services/edit/${id}/`;
+        document.getElementById('name').value = name;
+        document.getElementById('category').value = category;
+        document.getElementById('estimated_cost').value = cost;
+        document.getElementById('estimated_duration_hours').value = duration;
+        document.getElementById('description').value = desc;
+        document.getElementById('cancelBtn').style.display = 'inline-flex';
+        document.getElementById('formPanel').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetForm() {
+        document.getElementById('formTitle').textContent = 'Add Service';
+        document.getElementById('formIcon').className = 'bi bi-plus-circle-fill';
+        const form = document.getElementById('serviceForm');
+        form.action = "{% url 'service_add' %}";
+        form.reset();
+        document.getElementById('cancelBtn').style.display = 'none';
+    }
+</script>
+{% endblock %}

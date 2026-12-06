@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div style="max-width:680px; margin:0 auto;">
+
+    <div class="mb-4">
+        <h1 class="page-title">My Profile</h1>
+        <p class="page-subtitle">Manage your account information, contact details, and role settings</p>
+    </div>
+
+    <!-- Role & Status Banner -->
+    <div class="d-flex align-items-center gap-3 mb-4 p-3 rounded-2"
+         style="background:#f8fafc; border:1px solid var(--border-color);">
+        <div class="kpi-icon blue" style="width:44px;height:44px;border-radius:10px;font-size:1.1rem;flex-shrink:0;">
+            <i class="bi bi-person-badge-fill"></i>
+        </div>
+        <div>
+            <div style="font-weight:700; font-size:0.9rem;">{{ user.username }}</div>
+            <div style="font-size:0.82rem; color:var(--text-secondary);">
+                Role: <strong>{{ profile.role|capfirst }}</strong>
+                {% if profile.role == 'mechanic' %}
+                    &nbsp;&middot;&nbsp;
+                    {% if profile.is_available %}
+                        <span style="color:#16a34a; font-weight:600;"><i class="bi bi-circle-fill" style="font-size:0.5rem;"></i> Available</span>
+                    {% else %}
+                        <span style="color:#dc2626; font-weight:600;"><i class="bi bi-circle-fill" style="font-size:0.5rem;"></i> Unavailable</span>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+        <div class="ms-auto" style="font-size:0.8rem; color:var(--text-muted);">
+            Member since {{ user.date_joined|date:"M Y" }}
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><i class="bi bi-pencil-square"></i> Edit Profile</div>
+        <div class="card-body" style="padding:1.5rem;">
+            <form method="POST" action="{% url 'profile' %}">
+                {% csrf_token %}
+
+                <!-- Personal Info -->
+                <div style="font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-muted); margin-bottom:0.875rem;">
+                    Personal Information
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-sm-6">
+                        <label class="form-label" for="first_name">First Name</label>
+                        <input type="text" id="first_name" name="first_name" class="form-control"
+                               value="{{ user.first_name }}" placeholder="John">
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label" for="last_name">Last Name</label>
+                        <input type="text" id="last_name" name="last_name" class="form-control"
+                               value="{{ user.last_name }}" placeholder="Doe">
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label" for="email">Email Address</label>
+                        <input type="email" id="email" name="email" class="form-control"
+                               value="{{ user.email }}" required>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label" for="phone_number">Phone Number</label>
+                        <input type="text" id="phone_number" name="phone_number" class="form-control"
+                               value="{{ profile.phone_number|default:'' }}"
+                               placeholder="+91 9876543210" required>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="address">Address</label>
+                        <textarea id="address" name="address" class="form-control" rows="2"
+                                  placeholder="Your full address" required>{{ profile.address|default:'' }}</textarea>
+                    </div>
+                </div>
+
+                <!-- Mechanic-only settings -->
+                {% if profile.role == 'mechanic' %}
+                <div style="border-top:1px solid var(--border-color); margin:1.25rem 0; padding-top:1.25rem;">
+                    <div style="font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-muted); margin-bottom:0.875rem;">
+                        <i class="bi bi-tools" style="color:var(--brand-primary);"></i> Mechanic Settings
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-6">
+                            <label class="form-label" for="specialization">Specialization</label>
+                            <input type="text" id="specialization" name="specialization" class="form-control"
+                                   value="{{ profile.specialization|default:'' }}"
+                                   placeholder="e.g. Engine, Brakes, AC" required>
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label" for="experience_years">Experience (Years)</label>
+                            <input type="number" id="experience_years" name="experience_years"
+                                   class="form-control" value="{{ profile.experience_years }}" min="0" required>
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label" for="working_hours_start">Working Hours Start</label>
+                            <input type="time" id="working_hours_start" name="working_hours_start"
+                                   class="form-control" value="{{ profile.working_hours_start|time:'H:i' }}">
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label" for="working_hours_end">Working Hours End</label>
+                            <input type="time" id="working_hours_end" name="working_hours_end"
+                                   class="form-control" value="{{ profile.working_hours_end|time:'H:i' }}">
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-2 p-3 rounded-2"
+                         style="background:#f8fafc; border:1px solid var(--border-color);">
+                        <input type="checkbox" id="is_available" name="is_available"
+                               style="width:1.1rem;height:1.1rem;accent-color:#16a34a;cursor:pointer;"
+                               {% if profile.is_available %}checked{% endif %}>
+                        <label for="is_available" style="margin:0;font-size:0.875rem;font-weight:600;cursor:pointer;color:var(--text-primary);">
+                            Available for booking assignments
+                        </label>
+                    </div>
+                </div>
+                {% endif %}
+
+                <button type="submit" class="btn btn-primary w-100 mt-3" style="padding:0.6rem;">
+                    <i class="bi bi-floppy2-fill"></i> Save Changes
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

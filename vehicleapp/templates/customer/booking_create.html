@@ -1,0 +1,371 @@
+{% extends 'base.html' %}
+
+{% block extra_css %}
+<style>
+    .booking-wrapper { max-width: 820px; margin: 0 auto; }
+
+    /* Step indicator */
+    .step-indicator {
+        display: flex;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+
+    .step-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex: 1;
+        position: relative;
+    }
+
+    .step-item:not(:last-child)::after {
+        content: '';
+        flex: 1;
+        height: 2px;
+        background: var(--border-color);
+        margin: 0 0.5rem;
+    }
+
+    .step-item.active:not(:last-child)::after,
+    .step-item.done:not(:last-child)::after {
+        background: var(--brand-primary);
+    }
+
+    .step-dot {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        border: 2px solid var(--border-color);
+        background: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        flex-shrink: 0;
+        transition: all 0.2s;
+    }
+
+    .step-item.active .step-dot {
+        background: var(--brand-primary);
+        border-color: var(--brand-primary);
+        color: #fff;
+    }
+
+    .step-item.done .step-dot {
+        background: #16a34a;
+        border-color: #16a34a;
+        color: #fff;
+    }
+
+    .step-lbl {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        white-space: nowrap;
+    }
+
+    .step-item.active .step-lbl { color: var(--brand-primary); }
+    .step-item.done .step-lbl  { color: #16a34a; }
+
+    /* Option cards */
+    .option-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 0.875rem;
+    }
+
+    .option-card {
+        background: #f8fafc;
+        border: 2px solid var(--border-color);
+        border-radius: 10px;
+        padding: 1.1rem;
+        cursor: pointer;
+        transition: border-color 0.15s, background 0.15s;
+        position: relative;
+    }
+
+    .option-card input[type="radio"] {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .option-card:hover {
+        background: #eff6ff;
+        border-color: #bfdbfe;
+    }
+
+    .option-card.selected {
+        background: #eff6ff;
+        border-color: var(--brand-primary);
+    }
+
+    .option-card.selected::after {
+        content: '\F26A';
+        font-family: 'Bootstrap Icons';
+        position: absolute;
+        top: 0.6rem;
+        right: 0.7rem;
+        color: var(--brand-primary);
+        font-size: 1rem;
+    }
+
+    .form-section { display: none; }
+    .form-section.active { display: block; }
+
+    .wizard-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 1.5rem;
+        margin-top: 1.5rem;
+        border-top: 1px solid var(--border-color);
+    }
+
+    @media (max-width: 576px) {
+        .step-lbl { display: none; }
+        .option-grid { grid-template-columns: 1fr 1fr; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="booking-wrapper">
+    <div class="mb-4">
+        <h1 class="page-title">Book a Service</h1>
+        <p class="page-subtitle">Follow the steps below to schedule your vehicle for service</p>
+    </div>
+
+    <!-- Step Indicator -->
+    <div class="step-indicator">
+        <div class="step-item active" id="stepIndicator1">
+            <div class="step-dot" id="stepDot1">1</div>
+            <span class="step-lbl">Vehicle</span>
+        </div>
+        <div class="step-item" id="stepIndicator2">
+            <div class="step-dot" id="stepDot2">2</div>
+            <span class="step-lbl">Service</span>
+        </div>
+        <div class="step-item" id="stepIndicator3">
+            <div class="step-dot" id="stepDot3">3</div>
+            <span class="step-lbl">Mechanic</span>
+        </div>
+        <div class="step-item" id="stepIndicator4">
+            <div class="step-dot" id="stepDot4">4</div>
+            <span class="step-lbl">Schedule</span>
+        </div>
+    </div>
+
+    {% if not vehicles %}
+    <div class="card">
+        <div class="card-body">
+            <div class="empty-state">
+                <i class="bi bi-exclamation-triangle" style="color:#d97706;"></i>
+                <p style="font-weight:600;">No vehicles registered</p>
+                <p style="font-size:0.875rem;">You must add a vehicle to your profile before making a booking.</p>
+                <a href="{% url 'vehicles' %}" class="btn btn-primary">
+                    <i class="bi bi-plus-lg"></i> Register a Vehicle
+                </a>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="card">
+        <div class="card-body" style="padding:1.75rem;">
+            <form id="bookingForm" method="POST" action="{% url 'booking_create' %}">
+                {% csrf_token %}
+
+                <!-- Step 1: Vehicle -->
+                <div class="form-section active" id="section1">
+                    <h2 style="font-size:1rem; font-weight:700; margin-bottom:1rem; color:var(--text-secondary);">
+                        Select Your Vehicle
+                    </h2>
+                    <div class="option-grid">
+                        {% for vehicle in vehicles %}
+                        <div class="option-card vehicle-option {% if forloop.first %}selected{% endif %}"
+                             onclick="selectRadio(this, 'vehicleRadio_{{ vehicle.id }}', 'vehicle-option')">
+                            <input type="radio" id="vehicleRadio_{{ vehicle.id }}" name="vehicle"
+                                   value="{{ vehicle.id }}" {% if forloop.first %}checked{% endif %}>
+                            <div style="color:var(--brand-primary); font-size:1.4rem; margin-bottom:0.5rem;">
+                                <i class="bi bi-car-front-fill"></i>
+                            </div>
+                            <div style="font-weight:700; font-size:0.9rem;">{{ vehicle.brand }} {{ vehicle.model }}</div>
+                            <div style="font-size:0.78rem; color:var(--text-muted); margin-top:3px; font-family:monospace;">{{ vehicle.registration_number }}</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Step 2: Service -->
+                <div class="form-section" id="section2">
+                    <h2 style="font-size:1rem; font-weight:700; margin-bottom:1rem; color:var(--text-secondary);">
+                        Choose a Service Package
+                    </h2>
+                    <div class="option-grid">
+                        {% for service in services %}
+                        <div class="option-card service-option {% if forloop.first %}selected{% endif %}"
+                             onclick="selectRadio(this, 'serviceRadio_{{ service.id }}', 'service-option')">
+                            <input type="radio" id="serviceRadio_{{ service.id }}" name="service"
+                                   value="{{ service.id }}" {% if forloop.first %}checked{% endif %}>
+                            <span style="font-size:0.68rem; font-weight:700; text-transform:uppercase; color:var(--brand-primary); letter-spacing:0.06em;">
+                                {{ service.get_category_display }}
+                            </span>
+                            <div style="font-weight:700; font-size:0.9rem; margin-top:4px;">{{ service.name }}</div>
+                            <div style="font-size:0.78rem; color:var(--text-muted); margin:4px 0 8px;">
+                                {{ service.description|truncatewords:8 }}
+                            </div>
+                            <div style="display:flex; justify-content:space-between; font-size:0.82rem; padding-top:8px; border-top:1px solid var(--border-color);">
+                                <span style="font-weight:700;">&#8377;{{ service.estimated_cost }}</span>
+                                <span style="color:var(--text-muted);">~{{ service.estimated_duration_hours }} hr</span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Step 3: Mechanic -->
+                <div class="form-section" id="section3">
+                    <h2 style="font-size:1rem; font-weight:700; margin-bottom:1rem; color:var(--text-secondary);">
+                        Choose a Mechanic
+                    </h2>
+                    <div class="option-grid">
+                        <div class="option-card mechanic-option selected"
+                             onclick="selectRadio(this, 'mechRadio_auto', 'mechanic-option')">
+                            <input type="radio" id="mechRadio_auto" name="mechanic" value="" checked>
+                            <div style="color:var(--brand-primary); font-size:1.4rem; margin-bottom:0.5rem;">
+                                <i class="bi bi-stars"></i>
+                            </div>
+                            <div style="font-weight:700; font-size:0.9rem;">Auto-Assign</div>
+                            <div style="font-size:0.78rem; color:var(--text-muted); margin-top:3px;">Best available mechanic for your schedule</div>
+                        </div>
+
+                        {% for mech in mechanics %}
+                        <div class="option-card mechanic-option"
+                             onclick="selectRadio(this, 'mechRadio_{{ mech.user.id }}', 'mechanic-option')">
+                            <input type="radio" id="mechRadio_{{ mech.user.id }}" name="mechanic" value="{{ mech.user.id }}">
+                            <div style="color:#0d9488; font-size:1.4rem; margin-bottom:0.5rem;">
+                                <i class="bi bi-person-circle"></i>
+                            </div>
+                            <div style="font-weight:700; font-size:0.9rem;">{{ mech.user.username }}</div>
+                            <div style="font-size:0.78rem; color:var(--text-muted); margin-top:3px;">
+                                {{ mech.specialization }} &middot; {{ mech.experience_years }} yrs
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Step 4: Schedule -->
+                <div class="form-section" id="section4">
+                    <h2 style="font-size:1rem; font-weight:700; margin-bottom:1rem; color:var(--text-secondary);">
+                        Booking Details
+                    </h2>
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-6">
+                            <label class="form-label" for="preferred_date">Preferred Date</label>
+                            <input type="date" id="preferred_date" name="preferred_date" class="form-control" required>
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label" for="preferred_time">Preferred Time</label>
+                            <input type="time" id="preferred_time" name="preferred_time"
+                                   class="form-control" min="08:00" max="19:00" value="10:00" required>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="form-label" for="problem_description">Describe the Issue</label>
+                        <textarea id="problem_description" name="problem_description" class="form-control" rows="4"
+                                  placeholder="Describe what issues you are experiencing (e.g. grinding noise when braking, AC not cooling, engine warning light on...)"
+                                  required></textarea>
+                    </div>
+                </div>
+
+                <!-- Navigation -->
+                <div class="wizard-footer">
+                    <button type="button" class="btn btn-secondary" id="prevBtn"
+                            onclick="navigateStep(-1)" style="visibility:hidden;">
+                        <i class="bi bi-arrow-left"></i> Back
+                    </button>
+                    <button type="button" class="btn btn-primary" id="nextBtn" onclick="navigateStep(1)">
+                        Next <i class="bi bi-arrow-right"></i>
+                    </button>
+                    <button type="submit" class="btn btn-success" id="submitBtn" style="display:none;">
+                        <i class="bi bi-calendar-check-fill"></i> Confirm Booking
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Set min date to tomorrow
+    const tmr = new Date();
+    tmr.setDate(tmr.getDate() + 1);
+    const pd = document.getElementById('preferred_date');
+    if (pd) {
+        const iso = tmr.toISOString().split('T')[0];
+        pd.min = iso;
+        pd.value = iso;
+    }
+
+    let currentStep = 1;
+    const totalSteps = 4;
+
+    function selectRadio(el, radioId, groupClass) {
+        document.querySelectorAll('.' + groupClass).forEach(c => c.classList.remove('selected'));
+        el.classList.add('selected');
+        document.getElementById(radioId).checked = true;
+    }
+
+    function navigateStep(dir) {
+        if (dir === 1 && !validateStep(currentStep)) return;
+
+        document.getElementById(`section${currentStep}`).classList.remove('active');
+        document.getElementById(`stepIndicator${currentStep}`).classList.remove('active');
+        if (dir === 1) {
+            document.getElementById(`stepIndicator${currentStep}`).classList.add('done');
+            document.getElementById(`stepDot${currentStep}`).innerHTML = '<i class="bi bi-check-lg"></i>';
+        } else {
+            document.getElementById(`stepIndicator${currentStep}`).classList.remove('done');
+            document.getElementById(`stepDot${currentStep}`).textContent = currentStep;
+        }
+
+        currentStep += dir;
+
+        document.getElementById(`section${currentStep}`).classList.add('active');
+        document.getElementById(`stepIndicator${currentStep}`).classList.add('active');
+
+        document.getElementById('prevBtn').style.visibility = currentStep === 1 ? 'hidden' : 'visible';
+
+        if (currentStep === totalSteps) {
+            document.getElementById('nextBtn').style.display = 'none';
+            document.getElementById('submitBtn').style.display = 'inline-flex';
+        } else {
+            document.getElementById('nextBtn').style.display = 'inline-flex';
+            document.getElementById('submitBtn').style.display = 'none';
+        }
+    }
+
+    function validateStep(step) {
+        if (step === 1) {
+            if (!document.querySelector('input[name="vehicle"]:checked')) {
+                alert('Please select a vehicle to continue.');
+                return false;
+            }
+        }
+        if (step === 2) {
+            if (!document.querySelector('input[name="service"]:checked')) {
+                alert('Please select a service package to continue.');
+                return false;
+            }
+        }
+        return true;
+    }
+</script>
+{% endblock %}
